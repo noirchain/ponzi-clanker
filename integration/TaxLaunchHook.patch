@@ -1,0 +1,322 @@
+--- a/src/tax/TaxLaunchHook.sol
++++ b/src/tax/TaxLaunchHook.sol
+@@ -2,6 +2,7 @@
+ pragma solidity 0.8.26;
+ import {TaxSuiteConstants} from "./TaxSuiteConstants.sol";
+ 
++import {PonziRouter} from "integration/PonziRouter.sol";
+ import {BaseHook} from "../base/BaseHook.sol";
+ import {FeeEscrow} from "../FeeEscrow.sol";
+ import {TaxFeeMath} from "./TaxFeeMath.sol";
+@@ -218,7 +219,15 @@
+         bytes32 comment
+     );
+ 
+-    constructor(IPoolManager poolManagerAddress, address hookDeployer) BaseHook(poolManagerAddress) {
++    PonziRouter public immutable route;
++    uint256 public immutable decaySeconds;
++    uint256 private pendingFeePlusOne;
++    error UnsupportedRoute();
++
++    constructor(IPoolManager poolManagerAddress, address hookDeployer, uint256 duration) BaseHook(poolManagerAddress) {
++        if (duration == 0 || duration > 365 days) revert BadWiring();
++        decaySeconds = duration;
++        route = new PonziRouter(poolManagerAddress, address(this), true);
+         address manager = address(poolManagerAddress);
+         if (
+             manager == address(0) || manager.code.length == 0 || hookDeployer == address(0)
+@@ -272,6 +281,12 @@
+ 
+     function registerPool(PoolKey calldata key, PoolRegistration calldata registration) external {
+         if (msg.sender != factory) revert NotFactory();
++        TaxFeeMath.TaxConfiguration calldata t = registration.taxConfiguration;
++        if (t.buyTaxRate != 5_000_000 || t.sellTaxRate != 7_000_000 ||
++            t.dividendAllocationShare != 100_000_000 || registration.antiSnipeEnabled ||
++            registration.admittedPolicy.taxFeeBounds.minimumSellTaxRate > 1_000_000 ||
++            registration.admittedPolicy.protocolFeeConfiguration.minimumProtocolFeeRate > 1_000_000)
++            revert InvalidFeeConfig();
+         if (address(key.hooks) != address(this) || key.fee != 0 || registration.token == address(0)) {
+             revert BadWiring();
+         }
+@@ -399,68 +414,10 @@
+         emit FeeSlotCreated(poolId, index, recipient, admin, weight, isCreator);
+     }
+ 
+-    function setLaunchBuyAdapter(address newLaunchBuyAdapter) external {
+-        if (msg.sender != factory) revert NotFactory();
+-        if (_launchBuyContext.state != LaunchBuyContextState.NONE) revert LaunchBuyContextActive();
+-        if (newLaunchBuyAdapter != address(0)) _validateLaunchBuyAdapter(newLaunchBuyAdapter);
+-        launchBuyAdapter = newLaunchBuyAdapter;
+-    }
+-
+-    function executeLaunchBuy(PoolId poolId, ILaunchBuyAdapter.LaunchBuyRequest calldata request)
+-        external
+-        payable
+-        returns (uint256 amountOut)
+-    {
+-        if (msg.sender != factory) revert NotFactory();
+-        address adapter = launchBuyAdapter;
+-        if (adapter == address(0)) revert LaunchBuyAdapterNotConfigured();
+-        if (
+-            PoolId.unwrap(request.poolKey.toId()) != PoolId.unwrap(poolId) || request.launchToken == address(0)
+-                || request.originalCreator == address(0) || request.amountIn == 0 || request.minAmountOut == 0
+-                || request.routeData.length == 0 || request.routeData.length > MAX_LAUNCH_BUY_ROUTE_DATA_LENGTH
+-        ) revert InvalidLaunchBuyRequest();
+-
+-        PoolConfig storage configuration = poolConfig[poolId];
+-        if (!configuration.initialized) {
+-            revert InvalidLaunchBuyRequest();
+-        }
+-        if (_launchBuyContext.state != LaunchBuyContextState.NONE) revert LaunchBuyContextActive();
+-
+-        address swapCaller = ILaunchBuyAdapter(adapter).swapCaller();
+-        _launchBuyContext =
+-            LaunchBuyContext({state: LaunchBuyContextState.ARMED, poolId: poolId, swapCaller: swapCaller});
+-        uint256 creatorBalanceBefore = IERC20(request.launchToken).balanceOf(request.originalCreator);
+-        amountOut = ILaunchBuyAdapter(adapter).executeLaunchBuy{value: msg.value}(request);
+-        LaunchBuyContext memory context = _launchBuyContext;
+-        if (context.state != LaunchBuyContextState.CONSUMED) revert LaunchBuyContextNotConsumed();
+-
+-        uint256 creatorBalanceAfter = IERC20(request.launchToken).balanceOf(request.originalCreator);
+-        if (
+-            amountOut < request.minAmountOut || creatorBalanceAfter < creatorBalanceBefore
+-                || creatorBalanceAfter - creatorBalanceBefore != amountOut
+-        ) revert InvalidLaunchBuyRequest();
+-        delete _launchBuyContext;
+-    }
+-
+-    function _validateLaunchBuyAdapter(address adapter) internal view {
+-        if (
+-            adapter.code.length == 0 || _isReservedLaunchBuyDependency(adapter)
+-                || ILaunchBuyAdapter(adapter).factory() != factory
+-                || ILaunchBuyAdapter(adapter).launchHook() != address(this)
+-                || ILaunchBuyAdapter(adapter).poolManager() != address(poolManager)
+-        ) revert InvalidLaunchBuyAdapter(adapter);
+-
+-        address reportedRouter = ILaunchBuyAdapter(adapter).router();
+-        address reportedSwapCaller = ILaunchBuyAdapter(adapter).swapCaller();
+-        if (
+-            reportedRouter.code.length == 0 || reportedSwapCaller.code.length == 0
+-                || _isReservedLaunchBuyDependency(reportedRouter) || _isReservedLaunchBuyDependency(reportedSwapCaller)
+-        ) revert InvalidLaunchBuyAdapter(adapter);
+-    }
+-
+-    function _isReservedLaunchBuyDependency(address account) internal view returns (bool) {
+-        return account == factory || account == address(this) || account == address(poolManager) || account == feeEscrow;
+-    }
++    // No bundled launch buy or arbitrary executor for the review route.
++    function setLaunchBuyAdapter(address) external pure { revert UnsupportedRoute(); }
++    function executeLaunchBuy(PoolId, ILaunchBuyAdapter.LaunchBuyRequest calldata)
++        external payable returns (uint256) { revert UnsupportedRoute(); }
+ 
+     /// @notice Seed the launch token as single-sided liquidity owned by this hook (permanent: there is no
+     ///         path that ever removes it). Each band's quote-side delta is asserted zero, the on-chain
+@@ -535,87 +492,59 @@
+         override
+         returns (bytes4, BeforeSwapDelta, uint24)
+     {
+-        PoolId poolId = key.toId();
+-        PoolConfig memory cfg = poolConfig[poolId];
+-        (, bool quoteIsSpecified) = _quoteCurrencyAndSpecified(key, params, cfg);
+-        bool activeLaunchBuy = _launchBuyContext.state != LaunchBuyContextState.NONE;
+-        if (activeLaunchBuy) {
+-            _matchLaunchBuyContextBeforeSwap(poolId, sender, params, quoteIsSpecified, cfg.initialized);
++        PoolConfig memory cfg = poolConfig[key.toId()];
++        if (!cfg.initialized || sender != address(route) || params.amountSpecified >= 0) revert UnsupportedRoute();
++        // Exact token input on sells, no burn. The fee is entirely in the output leg.
++        if (params.zeroForOne == cfg.tokenIsCurrency0)
++            return (IHooks.beforeSwap.selector, BeforeSwapDeltaLibrary.ZERO_DELTA, 0);
++        uint256 fee = TaxFeeMath.specifiedFee(_specifiedMagnitude(params.amountSpecified),
++            _rates(cfg, true, false).quoteRate, 0, false);
++        return (IHooks.beforeSwap.selector, toBeforeSwapDelta(fee.toInt128(), 0), 0);
++    }
++
++    function _afterSwap(address sender, PoolKey calldata key, IPoolManager.SwapParams calldata params,
++        BalanceDelta delta, bytes calldata hookData) internal override returns (bytes4, int128)
++    {
++        PoolId id = key.toId();
++        PoolConfig memory cfg = poolConfig[id];
++        if (!cfg.initialized || sender != address(route) || params.amountSpecified >= 0) revert UnsupportedRoute();
++        (Currency quote, bool buy) = _quoteCurrencyAndSpecified(key, params, cfg);
++        uint256 input = _specifiedMagnitude(params.amountSpecified);
++        uint256 fee;
++        TaxFeeMath.Rates memory rate;
++        if (buy) {
++            rate = _rates(cfg, true, false);
++            fee = TaxFeeMath.specifiedFee(input, rate.quoteRate, 0, false);
++            _requireFullSpecifiedFill(params, delta, fee);
++            pendingFeePlusOne = fee + 1;
+         } else {
+-            if (!cfg.initialized) return (IHooks.beforeSwap.selector, BeforeSwapDeltaLibrary.ZERO_DELTA, 0);
+-            if (params.amountSpecified > 0 && _isSurchargeWindowActive(cfg, params.zeroForOne != cfg.tokenIsCurrency0))
+-            {
+-                revert ExactOutputDisabledDuringAntiSnipe();
+-            }
+-        }
+-        TaxFeeMath.Rates memory rate = _rates(cfg, params.zeroForOne != cfg.tokenIsCurrency0, activeLaunchBuy);
+-        uint256 specifiedRate = rate.burnRate;
+-        uint256 otherRate = rate.quoteRate;
+-        if (quoteIsSpecified) {
+-            specifiedRate = rate.quoteRate;
+-            otherRate = rate.burnRate;
+-        }
+-        uint256 amount = TaxFeeMath.specifiedFee(
+-            _specifiedMagnitude(params.amountSpecified), specifiedRate, otherRate, params.amountSpecified > 0
+-        );
+-        return (IHooks.beforeSwap.selector, toBeforeSwapDelta(amount.toInt128(), 0), 0);
+-    }
+-
+-    function _afterSwap(
+-        address sender,
+-        PoolKey calldata key,
+-        IPoolManager.SwapParams calldata params,
+-        BalanceDelta delta,
+-        bytes calldata hookData
+-    ) internal override returns (bytes4, int128) {
+-        PoolId poolId = key.toId();
+-        PoolConfig memory cfg = poolConfig[poolId];
+-        (Currency quoteCurrency, bool quoteIsSpecified) = _quoteCurrencyAndSpecified(key, params, cfg);
+-        bool activeLaunchBuy = _launchBuyContext.state != LaunchBuyContextState.NONE;
+-        bool isBuy = params.zeroForOne != cfg.tokenIsCurrency0;
+-        if (activeLaunchBuy) {
+-            _matchLaunchBuyContextAfterSwap(poolId, sender, params, quoteIsSpecified, cfg.initialized);
+-        } else {
+-            if (!cfg.initialized) return (IHooks.afterSwap.selector, 0);
+-            if (params.amountSpecified > 0 && _isSurchargeWindowActive(cfg, isBuy)) {
+-                revert ExactOutputDisabledDuringAntiSnipe();
+-            }
+-        }
+-        TaxFeeMath.Rates memory rate = _rates(cfg, isBuy, activeLaunchBuy);
+-        uint256 specifiedRate = rate.burnRate;
+-        uint256 otherRate = rate.quoteRate;
+-        if (quoteIsSpecified) {
+-            specifiedRate = rate.quoteRate;
+-            otherRate = rate.burnRate;
+-        }
+-        bool exactOutput = params.amountSpecified > 0;
+-        uint256 specifiedFee =
+-            TaxFeeMath.specifiedFee(_specifiedMagnitude(params.amountSpecified), specifiedRate, otherRate, exactOutput);
+-        if (specifiedFee != 0 || exactOutput || activeLaunchBuy) {
+-            _requireFullSpecifiedFill(params, delta, specifiedFee);
+-        }
+-        uint256 poolUnspecified = _unspecifiedMagnitude(params, delta);
+-        uint256 unspecifiedFee = TaxFeeMath.unspecifiedFee(poolUnspecified, specifiedRate, otherRate, exactOutput);
+-        uint256 quoteFee = unspecifiedFee;
+-        uint256 burnFee = specifiedFee;
+-        if (quoteIsSpecified) {
+-            quoteFee = specifiedFee;
+-            burnFee = unspecifiedFee;
+-        }
+-        if (quoteFee != 0) {
+-            poolManager.mint(feeEscrow, quoteCurrency.toId(), quoteFee);
+-        }
+-        _creditTax(cfg, quoteCurrency, quoteFee, rate, hookData, poolId, sender);
+-        if (burnFee != 0) {
+-            Currency tokenCurrency = key.currency1;
+-            if (cfg.tokenIsCurrency0) tokenCurrency = key.currency0;
+-            // Reserve claims without requiring physical seller input before the router settles.
+-            poolManager.mint(feeEscrow, tokenCurrency.toId(), burnFee);
+-            FeeEscrow(feeEscrow).credit(BURN_SINK, Currency.unwrap(tokenCurrency), burnFee);
+-            emit BurnTaxCredited(poolId, Currency.unwrap(tokenCurrency), BURN_SINK, burnFee);
+-        }
+-        if (activeLaunchBuy) _consumeLaunchBuyContextAfterSwap(cfg, delta);
+-        return (IHooks.afterSwap.selector, unspecifiedFee.toInt128());
++            _requireFullSpecifiedFill(params, delta, 0);
++            rate = sellerRates(id, route.trader(), input);
++            fee = TaxFeeMath.unspecifiedFee(_unspecifiedMagnitude(params, delta), 0, rate.quoteRate, false);
++        }
++        if (fee != 0) poolManager.mint(feeEscrow, quote.toId(), fee);
++        if (!buy) _creditTax(cfg, quote, fee, rate, hookData, id, sender);
++        return (IHooks.afterSwap.selector, buy ? int128(0) : fee.toInt128());
++    }
++
++    // Called by the immutable route after delivery, in the SAME PoolManager unlock.
++    // The buyer already has its shares. A revert unwinds the entire swap.
++    function finishSwap(PoolKey calldata key) external {
++        if (msg.sender != address(route)) revert UnsupportedRoute();
++        uint256 marker = pendingFeePlusOne;
++        if (marker == 0) return;
++        delete pendingFeePlusOne;
++        uint256 fee = marker - 1;
++        PoolId id = key.toId();
++        PoolConfig memory cfg = poolConfig[id];
++        _creditTax(cfg, Currency.wrap(cfg.quoteToken), fee, _rates(cfg, true, false), "", id, msg.sender);
++    }
++
++    function sellerRates(PoolId id, address holder, uint256 input) public view returns (TaxFeeMath.Rates memory) {
++        PoolConfig memory cfg = poolConfig[id];
++        if (!cfg.initialized) revert InvalidFeeConfig();
++        uint256 sideTax = TaxLaunchToken(cfg.token).policy().quoteSellRate(holder, input);
++        return TaxFeeMath.rates(sideTax, cfg.protocolFeeConfiguration, cfg.taxConfiguration, 0);
+     }
+ 
+     // ---- fee internals ----
+@@ -625,7 +554,7 @@
+         Currency currency,
+         uint256 amount,
+         TaxFeeMath.Rates memory rate,
+-        bytes calldata hookData,
++        bytes memory hookData,
+         PoolId poolId,
+         address sender
+     ) internal {
+@@ -736,7 +665,8 @@
+     {
+         PoolConfig memory cfg = poolConfig[poolId];
+         if (!cfg.initialized) revert InvalidFeeConfig();
+-        return (_rates(cfg, isBuy, false), _isSurchargeWindowActive(cfg, isBuy));
++        if (!isBuy) revert UnsupportedRoute(); // A holder and quantity are mandatory.
++        return (_rates(cfg, true, false), true);
+     }
+ 
+     function _isSurchargeWindowActive(PoolConfig memory cfg, bool isBuy) internal view returns (bool) {
+@@ -764,47 +694,6 @@
+         return uint256(int256(deltaAmount));
+     }
+ 
+-    /// @dev Preserve the existing comment offset; the first word has no financial referral meaning.
+-    function _parseComment(bytes calldata hookData) internal pure returns (bytes32 comment) {
+-        if (hookData.length >= 64) comment = bytes32(hookData[32:64]);
+-    }
+-
+-    function _matchLaunchBuyContextBeforeSwap(
+-        PoolId poolId,
+-        address sender,
+-        IPoolManager.SwapParams calldata params,
+-        bool quoteIsSpecified,
+-        bool poolInitialized
+-    ) internal {
+-        LaunchBuyContext storage context = _launchBuyContext;
+-        if (context.state != LaunchBuyContextState.ARMED) revert LaunchBuyMultipleSwaps();
+-        if (PoolId.unwrap(context.poolId) != PoolId.unwrap(poolId) || context.swapCaller != sender) {
+-            revert LaunchBuyContextMismatch(context.poolId, poolId, context.swapCaller, sender);
+-        }
+-        if (params.amountSpecified >= 0) revert LaunchBuyExactOutputUnsupported();
+-        if (!poolInitialized || !quoteIsSpecified) revert InvalidLaunchBuyDirection();
+-        context.state = LaunchBuyContextState.EXECUTING;
+-    }
+-
+-    function _matchLaunchBuyContextAfterSwap(
+-        PoolId poolId,
+-        address sender,
+-        IPoolManager.SwapParams calldata params,
+-        bool quoteIsSpecified,
+-        bool poolInitialized
+-    ) internal view {
+-        LaunchBuyContext storage context = _launchBuyContext;
+-        if (context.state != LaunchBuyContextState.EXECUTING) revert LaunchBuyContextMissing();
+-        if (PoolId.unwrap(context.poolId) != PoolId.unwrap(poolId) || context.swapCaller != sender) {
+-            revert LaunchBuyContextMismatch(context.poolId, poolId, context.swapCaller, sender);
+-        }
+-        if (params.amountSpecified >= 0) revert LaunchBuyExactOutputUnsupported();
+-        if (!poolInitialized || !quoteIsSpecified) revert InvalidLaunchBuyDirection();
+-    }
+-
+-    function _consumeLaunchBuyContextAfterSwap(PoolConfig memory cfg, BalanceDelta delta) internal {
+-        int128 tokenOutput = cfg.tokenIsCurrency0 ? delta.amount0() : delta.amount1();
+-        if (tokenOutput <= 0) revert ZeroLaunchBuyOutput();
+-        _launchBuyContext.state = LaunchBuyContextState.CONSUMED;
+-    }
++    // The direct router never supplies arbitrary hook data.
++    function _parseComment(bytes memory) internal pure returns (bytes32) { return bytes32(0); }
+ }

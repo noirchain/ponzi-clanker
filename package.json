@@ -1,0 +1,28 @@
+{
+  "name": "ponzi-clanker-engineering-review",
+  "version": "0.3.1",
+  "private": true,
+  "license": "MIT",
+  "description": "Clanker v5 acquisition-based sell tax and hourly ETH dividends",
+  "scripts": {
+    "compile": "node scripts/compile.cjs && hardhat compile",
+    "test": "node scripts/compile.cjs && hardhat test",
+    "test:tax": "hardhat test test/acquisition-tax.cjs",
+    "verify:base": "node scripts/upstream.cjs && node scripts/base-read.cjs",
+    "keeper:local": "node keeper/local.cjs",
+    "verify:results": "node scripts/verify-results.cjs",
+    "test:keeper": "node scripts/compile.cjs && hardhat test test/keeper.cjs test/process.cjs",
+    "test:integration": "node scripts/compile.cjs && hardhat test test/suite.cjs"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "5.0.0",
+    "diff": "7.0.0",
+    "ethers": "6.17.0",
+    "hardhat": "2.29.1",
+    "keccak": "3.0.4",
+    "solc": "0.8.24"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

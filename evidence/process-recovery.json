@@ -1,0 +1,44 @@
+{
+  "chainId": 31337,
+  "hash": "0xbd53ef3cfa37c0c7f160785a727134f94b0dbd86902d1068922a5a1dcb3e6aaa",
+  "sends": 1,
+  "signal": "SIGKILL",
+  "paid": "4499999999999999",
+  "receiverDelta": "4499999999999999",
+  "recovered": {
+    "last": {
+      "number": 872,
+      "hash": "0xe92bc93116988431b9ccc7946f34cc01885ddfbdfc08410ecb654abbdc380e6b"
+    },
+    "queue": 0,
+    "retry": 0,
+    "observation": {
+      "kind": "observation",
+      "time": 1868590801,
+      "scheduled": 1868590800,
+      "retry": [],
+      "accounting": {
+        "block": 872,
+        "flow": {
+          "gross": "5000000000000000",
+          "protocol": "500000000000000",
+          "redirected": "0",
+          "dividend": "4500000000000000",
+          "credited": "4500000000000000",
+          "released": "4500000000000000",
+          "paidEvents": "4499999999999999",
+          "deposits": "0"
+        },
+        "fees": "4500000000000000",
+        "allocated": "4500000000000000",
+        "paid": "4499999999999999",
+        "owed": "0",
+        "residue": "1",
+        "available": "1",
+        "escrow": "0",
+        "required": "1",
+        "holders": 1
+      }
+    }
+  }
+}

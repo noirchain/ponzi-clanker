@@ -1,0 +1,57 @@
+--- a/src/tax/TaxLaunchToken.sol
++++ b/src/tax/TaxLaunchToken.sol
+@@ -5,6 +5,13 @@
+ import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
+ import {ITaxDividend} from "./interfaces/ITaxDividend.sol";
+ import {IERC20Errors} from "@openzeppelin/contracts/interfaces/draft-IERC6093.sol";
++
++import {PonziAcquisitionTax} from "src/PonziAcquisitionTax.sol";
++interface IPonziSuite {
++    function poolManager() external view returns (address);
++    function decaySeconds() external view returns (uint256);
++    function route() external view returns (address);
++}
+ 
+ /// @title TaxLaunchToken
+ /// @notice Fixed-supply ERC20 for the separate tax suite, with optional permanent dividend binding. The constructor mints once to
+@@ -28,6 +35,9 @@
+ 
+     uint8 public constant decimals = 18;
+ 
++    PonziAcquisitionTax public immutable policy;
++    address private immutable manager;
++    address private immutable route;
+     address public immutable factory;
+     address public dividend;
+     bool public immutable dividendsEnabled;
+@@ -61,6 +71,10 @@
+                 || genesisParams.metadataKeys.length != genesisParams.metadataValues.length
+         ) revert InvalidConfig();
+ 
++        IPonziSuite suite = IPonziSuite(genesisParams.initialRecipient);
++        manager = suite.poolManager();
++        route = suite.route();
++        policy = new PonziAcquisitionTax(address(this), suite.decaySeconds());
+         factory = genesisParams.factory;
+         dividendsEnabled = genesisParams.dividendsEnabled;
+         _genesisRecipient = genesisParams.initialRecipient;
+@@ -178,6 +192,19 @@
+             _balances[from] = bal - amount;
+             _balances[to] += amount;
+         }
++        if (amount != 0 && from != to) {
++            // The genesis inventory is seeded once. No transient router balance is allowed.
++            if (to == _genesisRecipient || to == route) revert InvalidConfig();
++            if (from == _genesisRecipient) {
++                if (to != manager) revert InvalidConfig();
++            } else if (from == manager) {
++                policy.recordAcquisition(to, amount);
++            } else if (to == manager) {
++                policy.recordDisposal(from, amount);
++            } else {
++                policy.recordTransfer(from, to, amount);
++            }
++        }
+         emit Transfer(from, to, amount);
+         address tracker = dividend;
+         if (tracker != address(0)) {

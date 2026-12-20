@@ -1,0 +1,77 @@
+Hardhat 2.29.1 | Node.js 26.5.0 | 19 December 2026
+
+  ponzi per-acquisition sell tax
+    ✔ uses the v5 rate scale and immutable 5% buy, 7% maximum and 1% minimum (238ms)
+    ✔ rejects zero token, zero duration and excessive duration
+    ✔ charges 7% at acquisition, 4% halfway, and 1% at and after maturity
+    ✔ does not give a late buyer the launch-date discount
+    ✔ keeps top-ups separate and computes the rate for the quantity actually sold
+    ✔ consumes newest acquisitions first and preserves the unsold part exactly
+    ✔ handles full exit, re-entry and reuse of truncated storage without old-age leakage
+    ✔ resets transferred tokens at the recipient while preserving existing holdings
+    ✔ does not charge, duplicate balances or restart age for self and zero transfers
+    ✔ coalesces acquisitions in the same second without losing tokens
+    ✔ prevents outsiders from creating, transferring or deleting age records
+    ✔ rejects invalid amounts/accounts and enforces its documented arithmetic bound
+    ✔ rounds upward by less than one rate unit compared with the exact rational rate
+    ✔ matches an independent lot model through 180 mixed buys, sells and transfers (355ms)
+    measured gas at 512 acquisitions: quote=81647, full disposal=65471
+    ✔ quotes and clears 512 acquisitions without iterating through every lot (225ms)
+    ✔ computes the stated $2m volume example with the documented protocol split
+
+  Accounting review regressions
+    ✔ recovers state on destination overflow and preserves timestamps at uint128 capacity
+    ✔ checks every possible partial sale across mature and young prefixes after truncation and reuse (89ms)
+
+  Durable hourly worker on local v5 candidate
+    ✔ pays a fee from one second before cutoff, then two consecutive hours: native (171ms)
+    ✔ pays a fee from one second before cutoff, then two consecutive hours: stable (787ms)
+    ✔ pays a fee from one second before cutoff, then two consecutive hours: usdc (260ms)
+    ✔ keeps old liabilities on top-up, partial sale, transfer below threshold and full exit
+    ✔ manual withdrawal and competing keeper race after signing cannot double pay
+    ✔ isolates gas exhaustion and reverts, then retries after restart within the same hour (50ms)
+    ✔ a false-returning stablecoin transfer stays owed with no native substitution (211ms)
+    ✔ reconciles a timeout AFTER mining across restart without sending twice
+    ✔ rechecks nonce, receipt and liability then replays the same bytes on a dropped send
+    ✔ keeps a visible pending transaction across restart until mined
+    ✔ pays overdue on boot, records missed hours, rejects wrong-chain RPC and fails over
+    ✔ retains a due queue through insufficient gas and pays immediately on refill
+    local batches 11 total gas 17739249 max gas 1771650 simulated inclusion seconds 11
+    ✔ pays 162 distinct beneficiaries over 11 batches despite a restart mid-pass (370ms)
+
+  Executor isolation and canonical outcomes
+    ✔ identifies a different confirmed transaction using the reserved nonce, then rereads and pays
+    ✔ does not trust a missing receipt when the transaction is visible or its nonce is consumed
+    ✔ survives same-block independent triggers from a holder and two keepers (717ms)
+    ✔ rechecks old recipients after a failed audit read, without repeating a successful payout
+
+  USDC runtime with local-only issuer state
+    ✔ records a blocked transfer without paying, then confirms receipt after the restriction is lifted (744ms)
+
+  Transport recovery and split verification
+    ✔ rotates a failed broadcast route only after checking receipt, mempool, nonce and entitlement
+    ✔ reconciles gross swap fees, zero-share redirects, escrow releases and exit payment (753ms)
+
+  Native payment evidence
+    ✔ separates voluntary funding from swap earnings and sends only native ETH
+
+  Worker process boundary
+    ✔ kills the running loop after mining but before RPC response, then restarts from disk (350ms)
+
+  Local verified v5 source and Uniswap v4 runtime
+    ✔ stock control redirects the first fee and forbids keeper withdrawal (355ms)
+    ✔ qualifying buy reaches holder in native ETH from escrow
+
+  Candidate trade execution and accounting
+    ✔ collects the blended sell tax, then the floor, on net settled swaps: native
+    ✔ collects the blended sell tax, then the floor, on net settled swaps: stable (730ms)
+    ✔ collects the blended sell tax, then the floor, on net settled swaps: usdc (204ms)
+    ✔ excludes subthreshold holdings, then qualifies on the exact threshold and retains exited debt
+    ✔ computes 1:3 shares from first eligible fee, keeping the full split in funded backing
+    ✔ blocks unauthorized routes and rejects slippage, expiry and unsupported exact output atomically
+    ✔ does not allow payment reentry, forged targets or unbounded batches
+    ✔ honors the existing receiver and never accepts a destination from the executor
+    ✔ exposes v5 admin exclusion and backing removal, then restores the same liability (455ms)
+
+
+  51 passing (8s)

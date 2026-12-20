@@ -1,0 +1,198 @@
+{
+  "chainId": 31337,
+  "source": "local Hardhat candidate, synthetic time",
+  "asset": "six-decimal test token",
+  "token": "0xdAb78634f0Bf24812A9ab4D7aF8F094c0FFcCcCc",
+  "tracker": "0x063A5De46213d74fD54c97905DA2e9D39fF079ED",
+  "hook": "0x765eFdD7C8D2d9D2e53290274e63310910F5eaCC",
+  "helper": "0x88B9Ad010A699Cc0c8C5C5EA8bAF90A0C375df1a",
+  "escrow": "0xA343B1FC2897b8C49A72A9A0B2675cB9c7664e8c",
+  "cycles": [
+    {
+      "trackerPaid": "44999999",
+      "escrowRelease": "45000000",
+      "accruedBefore": "44999999",
+      "paidBefore": "0",
+      "executor": "0x81B3Dc7320137072c497AD07f72D47eb6b33B01f",
+      "feeBlock": 917,
+      "feeBlockHash": "0x8dc2aa0f0dbafe0f01163cd31713419b266c40257a272ddf57656442f6f9638f",
+      "feeHash": "0xf643c01144dcf3db1e64e06fabbc73f2ba9f9ba9610b87ee13cfebd760abf81f",
+      "feeTime": 1868608799,
+      "protocol": "5000000",
+      "creator": "45000000",
+      "gross": "50000000",
+      "before": "999000000000",
+      "after": "999044999999",
+      "payment": {
+        "kind": "receipt",
+        "scheduled": 1868608800,
+        "hash": "0xa178291f99a150c14b06cdfc9a7beaac0eceb322e03270d5771253d2712cdcec",
+        "nonce": 0,
+        "block": 919,
+        "blockHash": "0x970bef878ea9bae835bfcb0614a311ace46c1ec1dfc91dbfb74fb750c0234f52",
+        "time": 1868608801,
+        "status": 1,
+        "gasUsed": "236483",
+        "asset": "0xC070A317F23E9A4e982e356485416251dd3Ed944",
+        "rows": [
+          {
+            "holder": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "receiver": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "expected": "44999999",
+            "amount": "44999999",
+            "remaining": "0",
+            "result": "paid",
+            "receiverBlockDelta": "44999999",
+            "balanceVerified": true
+          }
+        ]
+      },
+      "accounting": {
+        "block": 919,
+        "flow": {
+          "gross": "50000000",
+          "protocol": "5000000",
+          "redirected": "0",
+          "dividend": "45000000",
+          "credited": "45000000",
+          "released": "45000000",
+          "paidEvents": "44999999",
+          "deposits": "0"
+        },
+        "fees": "45000000",
+        "allocated": "45000000",
+        "paid": "44999999",
+        "owed": "0",
+        "residue": "1",
+        "available": "1",
+        "escrow": "0",
+        "required": "1",
+        "holders": 1
+      }
+    },
+    {
+      "trackerPaid": "44999999",
+      "escrowRelease": "45000000",
+      "accruedBefore": "89999998",
+      "paidBefore": "44999999",
+      "executor": "0x81B3Dc7320137072c497AD07f72D47eb6b33B01f",
+      "feeBlock": 920,
+      "feeBlockHash": "0xb3107851a3a1e9721f83239648bffbcd902796ac33c06e93b31c44ff03ada393",
+      "feeHash": "0xf3b9434eb813c9a360ea670475f9cab1739ed34c255f731b728f457018942679",
+      "feeTime": 1868612399,
+      "protocol": "5000000",
+      "creator": "45000000",
+      "gross": "50000000",
+      "before": "998044999999",
+      "after": "998089999998",
+      "payment": {
+        "kind": "receipt",
+        "scheduled": 1868612400,
+        "hash": "0x41dffba3dc3e75ba9ab14a6a30d4024433e791a8e585a418dd28441d97609f2c",
+        "nonce": 1,
+        "block": 922,
+        "blockHash": "0x55ebd3434c3257adc6b629538a2c555db6de4041c1fdf7413219bec1c55b2773",
+        "time": 1868612401,
+        "status": 1,
+        "gasUsed": "168083",
+        "asset": "0xC070A317F23E9A4e982e356485416251dd3Ed944",
+        "rows": [
+          {
+            "holder": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "receiver": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "expected": "44999999",
+            "amount": "44999999",
+            "remaining": "0",
+            "result": "paid",
+            "receiverBlockDelta": "44999999",
+            "balanceVerified": true
+          }
+        ]
+      },
+      "accounting": {
+        "block": 922,
+        "flow": {
+          "gross": "100000000",
+          "protocol": "10000000",
+          "redirected": "0",
+          "dividend": "90000000",
+          "credited": "90000000",
+          "released": "90000000",
+          "paidEvents": "89999998",
+          "deposits": "0"
+        },
+        "fees": "90000000",
+        "allocated": "90000000",
+        "paid": "89999998",
+        "owed": "0",
+        "residue": "2",
+        "available": "2",
+        "escrow": "0",
+        "required": "2",
+        "holders": 1
+      }
+    },
+    {
+      "trackerPaid": "44999999",
+      "escrowRelease": "45000000",
+      "accruedBefore": "134999997",
+      "paidBefore": "89999998",
+      "executor": "0x81B3Dc7320137072c497AD07f72D47eb6b33B01f",
+      "feeBlock": 923,
+      "feeBlockHash": "0xc2ad0c540c3b768f7353e5238b4f2c7b4b72522544605d0e6ec215f25c7b1a90",
+      "feeHash": "0x2f73ef8fbc694c84119606831f827afa4034e8aebf606e774effd5a76d182e2c",
+      "feeTime": 1868615999,
+      "protocol": "5000000",
+      "creator": "45000000",
+      "gross": "50000000",
+      "before": "997089999998",
+      "after": "997134999997",
+      "payment": {
+        "kind": "receipt",
+        "scheduled": 1868616000,
+        "hash": "0x16ce0c050e93627c2eaa8076eec0de00ce19743ff03154e22b56bd27996037a4",
+        "nonce": 2,
+        "block": 925,
+        "blockHash": "0xfd634c33ef7816c4bc6ad2117e47601142a771f0f77e5f44ef9fce0f2ccd9a6e",
+        "time": 1868616001,
+        "status": 1,
+        "gasUsed": "168083",
+        "asset": "0xC070A317F23E9A4e982e356485416251dd3Ed944",
+        "rows": [
+          {
+            "holder": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "receiver": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+            "expected": "44999999",
+            "amount": "44999999",
+            "remaining": "0",
+            "result": "paid",
+            "receiverBlockDelta": "44999999",
+            "balanceVerified": true
+          }
+        ]
+      },
+      "accounting": {
+        "block": 925,
+        "flow": {
+          "gross": "150000000",
+          "protocol": "15000000",
+          "redirected": "0",
+          "dividend": "135000000",
+          "credited": "135000000",
+          "released": "135000000",
+          "paidEvents": "134999997",
+          "deposits": "0"
+        },
+        "fees": "135000000",
+        "allocated": "135000000",
+        "paid": "134999997",
+        "owed": "0",
+        "residue": "3",
+        "available": "3",
+        "escrow": "0",
+        "required": "3",
+        "holders": 1
+      }
+    }
+  ]
+}

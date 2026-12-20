@@ -1,0 +1,26 @@
+{
+  "version": "0.3.1",
+  "controlInput": "a8d54bd7f1b1530ea86de3c80257a18282553206b8d53ccccc12e3998be5e225",
+  "candidateInput": "230e27892ff0398547cc7125bb49d2ef25b661b6bd54284a70dbb13733f73fc6",
+  "runtimeBytes": {
+    "PonziClaimHelper": 3582,
+    "PonziRouter": 2989,
+    "AnnouncementRegistry": 1180,
+    "FeeEscrow": 1873,
+    "PonziAcquisitionTax": 3170,
+    "LaunchConsent": 57,
+    "TaxDividend": 11560,
+    "TaxDividendClaimHelper": 2453,
+    "TaxDividendDeployer": 1027,
+    "TaxFeeMath": 57,
+    "TaxLaunchHook": 21554,
+    "TaxLaunchOperations": 10629,
+    "TaxLaunchToken": 6712,
+    "TaxLaunchTokenDeployer": 14951,
+    "TaxLaunchValidation": 13798,
+    "TaxRWAERC20LaunchpadFactory": 23775,
+    "TaxSuiteConstants": 57
+  },
+  "testedChainId": 31337,
+  "liveDeployment": false
+}

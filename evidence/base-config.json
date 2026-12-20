@@ -1,0 +1,186 @@
+{
+  "chainId": 8453,
+  "number": 72644131,
+  "hash": "0x47bcc72624f90060e7acfffc6de0aaac7aead9df9a59092420ae2c87fda062fc",
+  "time": "2026-12-19T22:26:41.000Z",
+  "contracts": {
+    "Factory": {
+      "address": "0x572e88D3cD7f23E4241EB6ceDD96667271bF09A0",
+      "codeHash": "0x49b3aa458cd280a60d70e70f3f17eaceb445b28a474882a4f562e97943de6f9d",
+      "sourcify": "match",
+      "matchId": "58268672"
+    },
+    "Hook": {
+      "address": "0x5E320eA6278107968C119942E57d876c5F922AcC",
+      "codeHash": "0x63a7a9305131db2170e13188af488aa033fb658383a8e470de34c58f6438cf6b",
+      "sourcify": "exact_match",
+      "matchId": "58268558"
+    },
+    "Implementation": {
+      "address": "0x4C9C5D7Eb2D8092903262b15B720DFCc8d07E78f",
+      "codeHash": "0x669416da686e48680e471f313b6114eff0467cf41b8c0ec396ef0046df5f9014",
+      "sourcify": "exact_match",
+      "matchId": "57826667"
+    },
+    "Helper": {
+      "address": "0xe896454E417400a9d7766497764e4dEBf91534BD",
+      "codeHash": "0xc34ef79883f79f05b2c3ef3e3b42ef0f0c3f44acb571d26ff86558d046124b7f",
+      "sourcify": "exact_match",
+      "matchId": "57826656"
+    },
+    "FeeEscrow": {
+      "address": "0x5dd237d1f716C65426CCd2FAe82B95109825FA61",
+      "codeHash": "0xb8dbf2edad5c08ad9a9c44866075862d1faf62be41b614301cf8aeae60c295eb",
+      "sourcify": "exact_match",
+      "matchId": "57826651"
+    },
+    "Deployer": {
+      "address": "0xc25FfE6374EdcCb5bFCcA3b9684046a426AbCE6A",
+      "codeHash": "0x58ad2ceb42bd4cd4681e4ff18c923fbab80eaa47355a9fe115d46bac6028fb22",
+      "sourcify": "exact_match",
+      "matchId": "57826655"
+    },
+    "Validation": {
+      "address": "0x830feA2a841318876b0496181aBD006C6A145033",
+      "codeHash": "0xdcce5866c0a6616263d829602bb03309619904c48a6e2bb156ca9635c137ed49",
+      "sourcify": "match",
+      "matchId": "58268703"
+    }
+  },
+  "hook": "0x5E320eA6278107968C119942E57d876c5F922AcC",
+  "tokenDeployer": "0xc25FfE6374EdcCb5bFCcA3b9684046a426AbCE6A",
+  "dividendDeployer": "0xaaC0069616eF93337BC73BEB38CD54B883d4521e",
+  "launchValidation": "0x830feA2a841318876b0496181aBD006C6A145033",
+  "launchCreationEnabled": true,
+  "configVersion": "33",
+  "launchSupply": "1000000000000000000000000000",
+  "tickSpacing": "200",
+  "poolManager": {
+    "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+    "codeHash": "0x83b2af6e9f3158defc2811cbcb0db71ecf8b2ba2abea39c39e370ac5c6f43eb6"
+  },
+  "defaultExclusions": [
+    "0x238a358808379702088667322f80aC48bAd5e6c4",
+    "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+    "0xbA1333333333a1BA1108E8412f11850A5C319bA9",
+    "0x00000000000014aA86C5d3c41765bb24e11bd701",
+    "0x6f25a9e1e677616c1bF7ab54b470b0c82839Adb4",
+    "0x1a28bF1e351B3D7F514DAA2238c92cD490bB70c0"
+  ],
+  "bands": [
+    {
+      "lowerOffset": "0",
+      "upperOffset": "8388607",
+      "supplyShareBps": "10000"
+    }
+  ],
+  "policy": {
+    "taxFeeBounds": {
+      "minimumBuyTaxRate": "1000000",
+      "maximumBuyTaxRate": "10000000",
+      "minimumSellTaxRate": "1000000",
+      "maximumSellTaxRate": "10000000"
+    },
+    "protocolFeeConfiguration": {
+      "protocolTaxShare": "10000000",
+      "minimumProtocolFeeRate": "500000",
+      "maximumProtocolFeeRate": "1000000",
+      "protocolFeeRecipient": "0x7a2E54E3aa9C4D02F6C9B950DcD33054D2043829"
+    },
+    "antiSnipeConfiguration": {
+      "startTotalFeeRate": "99000000",
+      "windowSeconds": "20"
+    },
+    "minimumDividendHoldingRequirement": "10000000000000000000000"
+  },
+  "helper": "0xe896454E417400a9d7766497764e4dEBf91534BD",
+  "wrapped": "0x4200000000000000000000000000000000000006",
+  "wrappedCodeHash": "0x8a3a1f6a9f9dce633117adee5b458245835a8645a8c8726a26382a4622508b1c",
+  "helperHook": "0x5E320eA6278107968C119942E57d876c5F922AcC",
+  "helperFactory": "0x572e88D3cD7f23E4241EB6ceDD96667271bF09A0",
+  "escrow": "0x5dd237d1f716C65426CCd2FAe82B95109825FA61",
+  "implementation": "0x4C9C5D7Eb2D8092903262b15B720DFCc8d07E78f",
+  "quotes": {
+    "0x0000000000000000000000000000000000000000": {
+      "registered": true,
+      "quoteDecimals": "18",
+      "startTickToken0Frame": "-197600"
+    },
+    "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913": {
+      "registered": true,
+      "quoteDecimals": "6",
+      "startTickToken0Frame": "-400600"
+    }
+  },
+  "fixedPreviews": {
+    "1000000": {
+      "configVersion": "33",
+      "buyRates": {
+        "quoteRate": "50000000000000000000000",
+        "burnRate": "0",
+        "protocolRate": "5000000000000000000000",
+        "creatorRate": "0",
+        "dividendRate": "45000000000000000000000",
+        "integratorRate": "0",
+        "surchargeRate": "0"
+      },
+      "sellRates": {
+        "quoteRate": "10000000000000000000000",
+        "burnRate": "0",
+        "protocolRate": "5000000000000000000000",
+        "creatorRate": "0",
+        "dividendRate": "5000000000000000000000",
+        "integratorRate": "0",
+        "surchargeRate": "0"
+      },
+      "dividendsEnabled": true,
+      "minimumDividendHoldingRequirement": "10000000000000000000000"
+    },
+    "4000000": {
+      "configVersion": "33",
+      "buyRates": {
+        "quoteRate": "50000000000000000000000",
+        "burnRate": "0",
+        "protocolRate": "5000000000000000000000",
+        "creatorRate": "0",
+        "dividendRate": "45000000000000000000000",
+        "integratorRate": "0",
+        "surchargeRate": "0"
+      },
+      "sellRates": {
+        "quoteRate": "40000000000000000000000",
+        "burnRate": "0",
+        "protocolRate": "5000000000000000000000",
+        "creatorRate": "0",
+        "dividendRate": "35000000000000000000000",
+        "integratorRate": "0",
+        "surchargeRate": "0"
+      },
+      "dividendsEnabled": true,
+      "minimumDividendHoldingRequirement": "10000000000000000000000"
+    },
+    "7000000": {
+      "configVersion": "33",
+      "buyRates": {
+        "quoteRate": "50000000000000000000000",
+        "burnRate": "0",
+        "protocolRate": "5000000000000000000000",
+        "creatorRate": "0",
+        "dividendRate": "45000000000000000000000",
+        "integratorRate": "0",
+        "surchargeRate": "0"
+      },
+      "sellRates": {
+        "quoteRate": "70000000000000000000000",
+        "burnRate": "0",
+        "protocolRate": "7000000000000000000000",
+        "creatorRate": "0",
+        "dividendRate": "63000000000000000000000",
+        "integratorRate": "0",
+        "surchargeRate": "0"
+      },
+      "dividendsEnabled": true,
+      "minimumDividendHoldingRequirement": "10000000000000000000000"
+    }
+  }
+}
