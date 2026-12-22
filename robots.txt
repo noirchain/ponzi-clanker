@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ponzi.world/sitemap.xml
+Sitemap: https://www.ponzi.world/sitemap.xml
